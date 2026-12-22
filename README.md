@@ -1,79 +1,76 @@
-# java-filmorate
+# Filmorate (java-filmorate)
 
-FilmRate  - a community for rating and recommending movies.
+RESTful веб-сервис для сообщества оценки и рекомендации фильмов: регистрация пользователей, добавление в друзья, управление фильмами, лайки, поиск и работа с жанрами и возрастными рейтингами. Учебный проект, выполненный индивидуально, с упором на работу с БД, ручные SQL-запросы и тестирование.
 
-Technology Stack: Java, Spring Boot, Maven, Lombok, SQL, PostgreSQL, H2, JdbcTemplate, JUnit.
+## 🚀 Основные возможности
 
-About the Project: This is a RESTful web-service capable of storing data in memory or in a database. CRUD and other database queries are manually written. The retrieved data is processed using RowMapper.
+- **Пользователи:** регистрация, обновление, получение данных пользователя.
+- **Друзья:** добавление пользователей в список друзей, получение списка друзей, удаление из друзей.
+- **Фильмы:** добавление, обновление, удаление и получение фильмов (с жанрами и рейтингом MPA).
+- **Лайки:** постановка и снятие лайков, получение списка популярных фильмов.
+- **Поиск:** поиск фильмов по названию и режиссёру.
+- **Жанры и MPA:** справочники жанров и возрастных рейтингов.
 
-Key Functionality: • User registration and retrieval • Adding users to the friends list • Adding, updating, and deleting movies • Searching for movies by title and director • Adding user reviews for movies
+## 🏗 Архитектура
 
-How to Use: Run FilmorateApplication.
+Проект построен по слоистой архитектуре:
 
-# Схема базы данных
-![схема базы данных](src/main/resources/schema.png)
+- `controller` — REST-контроллеры (`FilmController`, `UserController`, `GenreController`, `MpaController`) и глобальный `ErrorHandler`;
+- `service` — бизнес-логика (`FilmService`, `UserService`, `GenreService`, `MpaService`);
+- `storage` / `dao` — слой доступа к данным: реализации `FilmDbStorage`, `UserDbStorage`, `FriendshipDbStorage`, `LikesDbStorage`, `GenreDbStorage`, `MpaDbStorage` на `JdbcTemplate` + `RowMapper`; также есть интерфейсы `FilmStorage`, `UserStorage`;
+- `model` — доменные модели (`Film`, `User`, `Genre`, `Mpa`, `ErrorResponse`);
+- `mapper` — преобразование моделей в DTO и обратно (`FilmMapper`, `UserMapper`, `GenreMapper`, `MpaMapper`);
+- `exception` — `ValidationException` и обработка ошибок.
 
-# Код из https://dbdiagram.io/d/644cc8f3dca9fb07c43d92be
-```
-Table film {
-  id integer [primary key]
-  name varchar
-  description varchar
-   relizeDate timestamp
-   furation integer
-   mpa_id integer
-}
+## 🗄 База данных
 
-Table user {
-  id integer [primary key]
-  email varchar
-  login varchar
-  name varchar  
-  birthday timestamp
-}
+Схема БД описана в `schema.sql` (и визуально — в `schema.png`). Таблицы:
+- `Film`, `Users`, `Likes`, `Mpa`, `Genre`, `GenreFilm`, `Friendship`.
 
-Table user_friends {
-  user_id integer
-  friend_id integer
-  status boolean
-}
+Для ряда полей заданы `UNIQUE`-констрейнты (email пользователя, название MPA, название жанра) и внешние ключи с `ON DELETE CASCADE`.
 
-Table likes {
-  film_id integer
-  user_id integer
-}
+## 🛠 Технологии
 
-Table film_ganre {
-  film_id integer
-  ganre_id integer
-}
+- **Java 11**;
+- **Spring Boot** (Spring Web, Spring Data JPA);
+- **Maven**;
+- **Lombok**;
+- **Jackson** (`jackson-datatype-jsr310` для работы с датами);
+- **H2** (встроенная БД);
+- **JdbcTemplate** + **RowMapper** (ручные SQL-запросы);
+- **JUnit 5** (юнит- и интеграционные тесты).
 
-Table genre {
-  id integer [primary key]
-  name varchar
-}
+## 🚦 Как запустить
 
-Table mpa {
-  id integer [primary key]
-  name varchar
-}
+1. Убедитесь, что установлены **Java 11** и **Maven**.
+2. В корневой директории проекта выполните:
+   ```bash
+   mvn clean package
+   ```
+3. Запустите класс `FilmorateApplication` из IDE или командой:
+   ```bash
+   mvn spring-boot:run
+   ```
+4. Приложение будет доступно по адресу `http://localhost:8080`.
 
+## 🧪 Тестирование
 
-Ref: "user"."id" < "user_friends"."user_id"
+В проекте есть тесты (JUnit 5):
+- `FilmDbStorageTest`, `FriendshipDbStorageTest`, `GenreDbStorageTest`, `LikesDbStorageTest`, `MpaDbStorageTest`, `UserDbStorageTest`, `FilmorateApplicationTests`.
 
-Ref: "user_friends"."friend_id" < "user"."id"
-
-Ref: "film"."mpa_id" < "mpa"."id"
-
-Ref: "film"."id" < "film_ganre"."film_id"
-
-Ref: "film_ganre"."ganre_id" < "genre"."id"
-
-Ref: "user"."id" < "likes"."user_id"
-
-Ref: "film"."id" < "likes"."film_id"
+Для запуска тестов выполните:
+```bash
+mvn test
 ```
 
-# Примеры запросов:
-SELECT * FROM user;
-SELECT * FROM film;
+## 📚 Дополнительно
+
+- `schema.sql` — DDL-скрипт для создания таблиц.
+- `data.sql` — начальные данные (MPA и жанры).
+- `schema.png` — визуальная ER-диаграмма БД.
+- `checkstyle.xml`, `lombok.config`, `suppressions.xml` — настройки стиля и Lombok.
+- `HELP.md` — вспомогательная документация (если есть).
+
+---
+
+Проект создан в учебных целях.
